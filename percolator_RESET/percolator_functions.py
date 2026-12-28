@@ -362,7 +362,7 @@ def train_cv(labels, df, folds=3, Cs=[0.1, 1, 10], kernel='linear', degree=2, al
     
     while max(grid.cv_results_['mean_test_score']) == 0:
         alpha = alpha + 0.005
-        my_scorer = make_scorer(custom_accuracy, alpha=alpha, BC1=0,
+        my_scorer = make_scorer(custom_accuracy, alpha=alpha, p=p, mult=mult, BC1=0,
                                 greater_is_better=True, response_method=("decision_function", "predict_proba"))
 
         if kernel == 'linear':

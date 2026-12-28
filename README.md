@@ -9,3 +9,6 @@ The important folder is *percolator_RESET* which contains the actual scripts tha
 For installation, download the latest release from Github, and install using pip in the same directory as setup.py using `pip install .`
 
 See the [wiki](https://github.com/freejstone/Percolator-RESET/wiki) page on how to use Percolator RESET.
+
+See [Implementation clarifications and corrections](ERRATA.md).
+

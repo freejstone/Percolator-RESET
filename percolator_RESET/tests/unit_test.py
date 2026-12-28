@@ -11,8 +11,28 @@ that the percolator RESET completes successfully using a few example data sets v
 """
 
 import pandas as pd
+import pytest
 from percolator_RESET import utility_functions as uf
 from percolator_RESET import percolator_functions as pf
+
+
+@pytest.mark.parametrize('p, mult, expected_c', [(0.5, 2, 2/3), (0.25, 1, 7/8)])
+def test_train_cv_preserves_training_c_when_alpha_increases(monkeypatch, p, mult, expected_c):
+    training_c = []
+
+    def fixed_qvalues(decoy_wins, target_wins, BC1, c, lam):
+        training_c.append(c)
+        # Force zero discoveries until the first increase from 0.01 to 0.015.
+        return [0.015] * len(target_wins)
+
+    monkeypatch.setattr(uf, 'TDC_flex_c', fixed_qvalues)
+    labels = pd.Series([-1, 1, -1, 1])
+    features = pd.DataFrame({'score': [-2, 2, -1, 1]})
+    pf.train_cv(labels, features, folds=2, Cs=[1], alpha=0.01, p=p, mult=mult)
+
+    # Two folds each for the initial search, the BC1=0 retry and the increased alpha.
+    assert training_c == pytest.approx([expected_c] * 6)
+
 
 def test_TDC_flex_c():
     decoy_wins = pd.Series([False, False, True, True])
